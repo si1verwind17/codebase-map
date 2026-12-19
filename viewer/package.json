@@ -9,6 +9,7 @@
     "test": "vitest run",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "e2e": "vitest run test/app/e2e.test.ts",
+    "smoke": "vitest run test/app/smoke_e2e.test.ts",
     "test:gpu": "VIZ_GPU=1 VIZ_CHROMIUM=${VIZ_CHROMIUM:-/usr/bin/chromium} vitest run --no-file-parallelism",
     "guide": "node scripts/guide.mjs",
     "shots:compare": "node scripts/shotset.mjs --compare",

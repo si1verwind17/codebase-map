@@ -35,4 +35,15 @@ jobs:
           cache-dependency-path: viewer/package-lock.json
       - run: npm ci
       - run: npm run check
+      - run: npm run build
+      # the page a fresh build gives, opened in the runner's Chrome: a build tool can break it with every other test green
+      - run: npm run smoke
+        env:
+          VIZ_CHROMIUM: /usr/bin/google-chrome
+      - name: the committed build is the one this source gives
+        run: |
+          git diff --exit-code --stat -- ../skills/visualizing-codebases/viewer/dist || {
+            echo "::error::viewer/dist is stale: rebuild it, the field guide and the demo page (DEVELOPMENT.md, After a change)"
+            exit 1
+          }
       - run: npx vitest run

@@ -156,7 +156,9 @@ and `node scripts/motion-shots.mjs <dir>`.
 1. **Branch.** Work on a feature branch off `main`; commit there.
 2. **Test.** `.venv/bin/python -m pytest -q tests`, and in `viewer/`: `npm run check`, then
    `VIZ_CHROMIUM=… npx vitest run`. Rebuild what the change touches (see *After a change*): the tests fail on a
-   stale build, guide or demo page.
+   stale build, guide or demo page. CI rebuilds the viewer, fails when the committed build differs, and opens the page in
+   a browser once (`npm run smoke`); it skips the other browser tests, which time out on a small machine without a GPU.
+   So run them here before a merge, also for a pull request that only bumps a build tool.
 3. **Eval** only when agent behaviour changes: `SKILL.md`, `format.md`, the scanner or its packs. A viewer-only
    change skips it.
 4. **Merge.** Land the branch on `main` as one commit per independent change, each message saying what changed and
