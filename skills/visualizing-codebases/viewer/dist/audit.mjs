@@ -1378,7 +1378,7 @@ function layoutOnce(model, container, doors, opts) {
 		if (wrap && rows.length * ph > .8 * cols.length * pw) {
 			const n = list.length;
 			const ordered = [...list].sort(([, p], [, q]) => p.col - q.col || p.row - q.row);
-			let best = 1, bestD = Infinity;
+			let best = 1, bestD = 1e400;
 			for (let c = 1; c <= n; c++) {
 				const d = Math.abs(c * pw / (Math.ceil(n / c) * ph) - 1.6);
 				if (d < bestD - 1e-9) {
@@ -1392,7 +1392,7 @@ function layoutOnce(model, container, doors, opts) {
 		}
 		if (ROWS.has(region) && rows.length === 1 && cols.length * pw > ROW_TILES && cols.length * pw > 3.2 * ph) {
 			const n = list.length, ordered = [...list].sort(([, p], [, q]) => p.col - q.col);
-			let per = n, bestD = Infinity;
+			let per = n, bestD = 1e400;
 			for (let r = 1; r <= n; r++) {
 				const c = Math.ceil(n / r), d = Math.abs(c * pw / (r * ph) - 1.6);
 				if (d < bestD - 1e-9) {
@@ -2774,7 +2774,7 @@ var centre$2 = (r) => ({
 	y: r.y + r.h / 2
 });
 var padMark = (p) => ({
-	x: p.x * 24 + 9 / 2,
+	x: p.x * 24 + 4.5,
 	y: (p.y + 1) * 24 - 3 - 15,
 	w: 15,
 	h: 15
@@ -3482,7 +3482,7 @@ var HUG = 3;
 var FREE = -1;
 var BOX = -2;
 var LANE = -3;
-var BASE = 1073741823;
+var BASE = 0x3fffffff;
 var CORNER = 3;
 var OFF = 1.25;
 var RIDE = .3;
@@ -3733,7 +3733,7 @@ function routeTiles(tf, bundles, base) {
 	}
 	const rank = (j) => j.tap && !tf.lanes.some((l) => l.id === j.tap) ? CHEST_RANK : RANK[j.kind];
 	jobs.sort((p, q) => rank(p) - rank(q) || plan.get(q).size - plan.get(p).size || (plan.get(p).size > 1 ? plan.get(p).group < plan.get(q).group ? -1 : plan.get(p).group > plan.get(q).group ? 1 : 0 : 0) || p.est - q.est || p.b.key.localeCompare(q.b.key));
-	const g = new Float64Array(cols * rows * 4).fill(Infinity);
+	const g = new Float64Array(cols * rows * 4).fill(1e400);
 	const prev = new Int32Array(cols * rows * 4).fill(-1);
 	const done = new Uint8Array(cols * rows * 4);
 	const goaled = new Uint8Array(cols * rows * 4);
@@ -3968,7 +3968,7 @@ function routeTiles(tf, bundles, base) {
 		} else if (!DIRS.some((d) => (!entry || d === OPP[entry]) && side(dst, d).some(([x, y]) => ok(x, y) && endOk(at(x, y))))) return null;
 		for (let i = 0; i < nTouched; i++) {
 			const t = touched[i];
-			g[t] = Infinity;
+			g[t] = 1e400;
 			prev[t] = -1;
 			done[t] = 0;
 			goaled[t] = 0;
@@ -3982,7 +3982,7 @@ function routeTiles(tf, bundles, base) {
 		const h = (x, y) => hw * (Math.max(0, dx0 - x, x - dx1) + Math.max(0, dy0 - y, y - dy1));
 		const relax = (nk, cost, from, x, y) => {
 			if (cost < g[nk]) {
-				if (g[nk] === Infinity) touched[nTouched++] = nk;
+				if (g[nk] === 1e400) touched[nTouched++] = nk;
 				g[nk] = cost;
 				prev[nk] = from;
 				heap.push(cost + h(x, y), nk);
@@ -4296,7 +4296,7 @@ function visiblePart(p, hubBox) {
 *  each end), convex, so `a` meets it in one stretch, from the first of its entries to the last of its exits. */
 function nearStretch(a, b, tol) {
 	const dx = a[1].x - a[0].x, dy = a[1].y - a[0].y;
-	let lo = Infinity, hi = -Infinity;
+	let lo = 1e400, hi = -1e400;
 	const take = (s, e) => {
 		if (s <= e) {
 			lo = Math.min(lo, s);
@@ -4321,7 +4321,7 @@ function nearStretch(a, b, tol) {
 		const ux = bx / L, uy = by / L;
 		const u0 = (a[0].x - b[0].x) * ux + (a[0].y - b[0].y) * uy, du = dx * ux + dy * uy;
 		const v0 = -(a[0].x - b[0].x) * uy + (a[0].y - b[0].y) * ux, dv = -dx * uy + dy * ux;
-		let s = -Infinity, e = Infinity;
+		let s = -1e400, e = 1e400;
 		for (const [p0, dp, min, max] of [[
 			u0,
 			du,
@@ -4861,7 +4861,7 @@ function messagingLabels(model, tf, paths, clear, inside) {
 		const along = vertical ? [
 			r.y0,
 			r.y1 - 17,
-			(r.y0 + r.y1) / 2 - 17 / 2
+			(r.y0 + r.y1) / 2 - 8.5
 		] : [
 			r.x0,
 			r.x1 - w,
@@ -4879,10 +4879,10 @@ function messagingLabels(model, tf, paths, clear, inside) {
 			y
 		})) : [{
 			x: r.x0 - 4 - w,
-			y: (r.y0 + r.y1) / 2 - 17 / 2
+			y: (r.y0 + r.y1) / 2 - 8.5
 		}, {
 			x: r.x1 + 4,
-			y: (r.y0 + r.y1) / 2 - 17 / 2
+			y: (r.y0 + r.y1) / 2 - 8.5
 		}];
 		const key = flightKey(d.machine, d.item);
 		let got = placeBeside(key, text, [...open, ...ends], clear, bounds, 10);
@@ -4899,7 +4899,7 @@ function messagingLabels(model, tf, paths, clear, inside) {
 			key,
 			text,
 			x: Math.round(cx - w / 2),
-			y: Math.round(cy - 17 / 2),
+			y: Math.round(cy - 8.5),
 			w,
 			h: 17
 		};
@@ -5719,7 +5719,7 @@ function railLabels(model, container, tf, clear) {
 		const text = shortCode(model, container, r.yards.find((y) => y.source === s.source)?.machine ?? s.source);
 		if (!text) continue;
 		const w = plateW(text, 10), x0 = s.x * 24, y0 = s.y * 24, x1 = (s.x + s.w) * 24, y1 = (s.y + s.h) * 24;
-		const cx = (x0 + x1) / 2 - w / 2, cy = (y0 + y1) / 2 - 17 / 2;
+		const cx = (x0 + x1) / 2 - w / 2, cy = (y0 + y1) / 2 - 8.5;
 		const spots = {
 			n: [{
 				x: cx,
@@ -6594,7 +6594,7 @@ try {
 }
 var report;
 try {
-	report = auditMap(map, args.includes("--full") ? Infinity : BUDGET);
+	report = auditMap(map, args.includes("--full") ? 1e400 : BUDGET);
 } catch (e) {
 	process.stderr.write(`audit: ${String(e instanceof Error ? e.message : e).split("\n")[0]}\n`);
 	process.exit(2);
