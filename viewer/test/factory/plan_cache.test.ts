@@ -164,6 +164,7 @@ describe("idle work under a timer (no requestIdleCallback)", () => {
     const model = new Model(JSON.parse(readFileSync(DEMO, "utf8")) as CodeMap);
     const prepare = vi.spyOn(model, "prepare");
     scene.show(model, SITE);
+    vi.spyOn(performance, "now").mockReturnValue(performance.now());   // time stands still: the slice never runs out, however slow the machine
     for (let i = 0; i < 1000 && queue.length; i++) queue.shift()!();
     const idle = prepare.mock.calls.filter((c) => c[0] !== undefined);
     expect(idle.length).toBe(1);
