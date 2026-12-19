@@ -27,6 +27,10 @@ function bareScene(schedule: Scheduler = () => () => {}, planners?: ConstructorP
   return { scene, st };
 }
 
+/** Time stands still until the mocks are restored, so a slice of the relation index (PREPARE_SLICE_MS) never runs out and
+ *  asks for another, however slow the machine: the slices come in the same order everywhere. */
+const stopClock = () => { vi.spyOn(performance, "now").mockReturnValue(performance.now()); };
+
 describe("plan cache", () => {
   afterEach(() => vi.restoreAllMocks());
 
@@ -86,6 +90,7 @@ describe("warming the page's model", () => {
     const { scene, st } = bareScene((s) => { slices.push(s); return () => {}; }, ownModelPlanner());
     const model = new Model(JSON.parse(readFileSync(DEMO, "utf8")) as CodeMap);
     scene.show(model, SITE);
+    stopClock();
     const next = Object.keys(model.floor(SITE)!.items).find((id) => model.floor(id))!;
     const worked = vi.spyOn(model as unknown as { bundlesOf: (c: string, l: boolean) => unknown }, "bundlesOf");
     const landed = vi.spyOn(model as unknown as { landing: (c: string, a: string) => unknown }, "landing");
@@ -164,7 +169,7 @@ describe("idle work under a timer (no requestIdleCallback)", () => {
     const model = new Model(JSON.parse(readFileSync(DEMO, "utf8")) as CodeMap);
     const prepare = vi.spyOn(model, "prepare");
     scene.show(model, SITE);
-    vi.spyOn(performance, "now").mockReturnValue(performance.now());   // time stands still: the slice never runs out, however slow the machine
+    stopClock();
     for (let i = 0; i < 1000 && queue.length; i++) queue.shift()!();
     const idle = prepare.mock.calls.filter((c) => c[0] !== undefined);
     expect(idle.length).toBe(1);
